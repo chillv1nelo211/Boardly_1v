@@ -1,6 +1,6 @@
 
 
-**Boardly** es un gestor de tareas avanzado e inteligente basado en tableros visuales (estilo Trello) que integra flujos de automatización con **n8n** y un **asistente virtual con IA** en su página principal. Permite organizar actividades en estructuras de *Tableros*, *Tasklists* (Listas de tareas) y *Tasks* (Tareas), con la capacidad única de interactuar con tus datos mediante comandos de voz o texto y recibir notificaciones personalizadas directamente en tu **Telegram**.
+**Boardly** es un gestor de tareas avanzado e inteligente basado en tableros visuales  que integra flujos de automatización con **n8n** y un **asistente virtual con IA** en su página principal. Permite organizar actividades en estructuras de *Tableros*, *Tasklists* (Listas de tareas) y *Tasks* (Tareas), con la capacidad única de interactuar con tus datos mediante comandos de voz o texto y recibir notificaciones personalizadas directamente en tu **Telegram**.
 
 ---
 
