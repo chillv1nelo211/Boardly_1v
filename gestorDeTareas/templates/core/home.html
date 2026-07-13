@@ -1,0 +1,12 @@
+{% extends '../general/layout.html' %} {% block page_content %}
+{%include '_includes/messages.html'%}
+<h1>Bienvenido a instagram_en_django</h1>
+
+<section>
+    <h2>Ultimas publicaciones</h2>
+    
+    {%include '_includes/posts/_post.html'%}
+</div>
+     
+</section>
+{%endblock%}

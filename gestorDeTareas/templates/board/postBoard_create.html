@@ -1,0 +1,521 @@
+{% extends '../general/layout.html' %} {% load crispy_forms_tags%}
+
+{% block page_content %}
+{% include '_includes/_messages.html' %}
+
+<style>
+  /* ── Page header ── */
+  .boards-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .boards-header h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 0.5rem;
+    margin: 0;
+  }
+
+  .boards-header h1 svg {
+    width: 18px; height: 18px; opacity: 0.7;
+  }
+
+  /* ── Create board form ── */
+  .create-board-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  .create-board-bar .form-control,
+  .create-board-bar input[type="text"] {
+    background: var(--bg-deep) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-primary) !important;
+    border-radius: 8px !important;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.9rem;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    min-width: 220px;
+  }
+  .create-board-bar .form-control:focus,
+  .create-board-bar input[type="text"]:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px var(--accent-glow) !important;
+    outline: none;
+  }
+  .create-board-bar .form-control::placeholder { color: var(--text-muted); }
+  .create-board-bar label {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .btn-create {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.18s, box-shadow 0.18s, transform 0.12s;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    white-space: nowrap;
+  }
+  .btn-create:hover {
+    background: #58a6ff;
+    box-shadow: 0 0 16px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+  .btn-create:active { transform: translateY(0); }
+
+  /* ── Section label ── */
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Board cards ── */
+  .board-card-wrap { animation: fadeUp 0.35s ease both; }
+  .board-card-wrap:nth-child(1) { animation-delay: 0.04s; }
+  .board-card-wrap:nth-child(2) { animation-delay: 0.08s; }
+  .board-card-wrap:nth-child(3) { animation-delay: 0.12s; }
+  .board-card-wrap:nth-child(4) { animation-delay: 0.16s; }
+  .board-card-wrap:nth-child(5) { animation-delay: 0.20s; }
+  .board-card-wrap:nth-child(6) { animation-delay: 0.24s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .board-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    height: 96px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    text-decoration: none !important;
+    display: block;
+  }
+
+  .board-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--card-accent, var(--accent)) 0%, transparent 60%);
+    opacity: 0.12;
+    transition: opacity 0.2s;
+  }
+
+  .board-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--card-accent, var(--accent));
+    border-color: transparent;
+  }
+  .board-card:hover::before { opacity: 0.22; }
+
+  /* Colorful top strip */
+  .board-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--accent));
+    border-radius: 10px 10px 0 0;
+  }
+
+  .board-card-body {
+    position: relative;
+    z-index: 1;
+    padding: 0.85rem 1rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .board-card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+    /* clamp to 2 lines */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .board-card-meta {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+
+  /* Color variants cycling */
+  .board-card-wrap:nth-child(6n+1) .board-card { --card-accent: #388bfd; }
+  .board-card-wrap:nth-child(6n+2) .board-card { --card-accent: #3fb950; }
+  .board-card-wrap:nth-child(6n+3) .board-card { --card-accent: #bc64ff; }
+  .board-card-wrap:nth-child(6n+4) .board-card { --card-accent: #f0883e; }
+  .board-card-wrap:nth-child(6n+5) .board-card { --card-accent: #f85149; }
+  .board-card-wrap:nth-child(6n+0) .board-card { --card-accent: #39d353; }
+
+  /* ── New board placeholder card ── */
+  .board-card-new {
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    height: 96px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-decoration: none !important;
+  }
+  .board-card-new:hover {
+    background: var(--bg-card);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── Logout form ── */
+  .logout-area {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-logout:hover {
+    background: rgba(248,81,73,0.1);
+    border-color: #f85149;
+    color: #f85149;
+  }
+</style>
+
+<div class="container-fluid" style="max-width: 1100px;">
+
+  <!-- Header -->
+  <div class="boards-header">
+    <h1>
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <rect x="3" y="3" width="7" height="14" rx="2"/>
+        <rect x="14" y="3" width="7" height="9" rx="2"/>
+      </svg>
+      Tableros de <span id="user-badge" class="badge" 
+      data-username="{{ user.username }}" 
+      data-token="{{ user_token_django }}">{{ user.username }}
+        </span>
+    </h1>
+  </div>
+
+  <!-- Create board form -->
+  <form action="" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="create-board-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      {{ form.name|as_crispy_field }}
+      <button type="submit" class="btn-create">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Crear tablero
+      </button>
+    </div>
+  </form>
+
+  <!-- Boards grid -->
+  {% if boards %}
+  <div class="section-label">Mis tableros</div>
+  <div class="row g-3">
+    {% for board in boards %}
+    <div class="col-6 col-sm-4 col-md-3 col-lg-2 board-card-wrap">
+      <a href="{% url 'board_detail' board.pk %}" class="board-card">
+        <div class="board-card-body">
+          <span class="board-card-title">{{ board.name }}</span>
+          <span class="board-card-meta">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="7" height="14" rx="2"/><rect x="14" y="3" width="7" height="9" rx="2"/>
+            </svg>
+            Board
+          </span>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Empty state -->
+  <div class="text-center py-5" style="color: var(--text-muted);">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.2; margin-bottom:1rem; display:block; margin-inline:auto;">
+      <rect x="3" y="3" width="7" height="14" rx="2"/><rect x="14" y="3" width="7" height="9" rx="2"/>
+    </svg>
+    <p style="font-size:0.9rem;">Aún no tienes tableros. ¡Crea uno arriba!</p>
+  </div>
+  {% endif %}
+
+  <!-- Logout -->
+  <div class="logout-area">
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-logout">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Cerrar sesión
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block page_content2 %}
+
+<button type="button" 
+        class="btn btn-success rounded-circle position-fixed" 
+        id="btn-chat-flotante"
+        data-bs-toggle="modal" 
+        data-bs-target="#modalChatKanban"
+        style="bottom: 20px; left: 20px; width: 60px; height: 60px; z-index: 1050; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-chat-dots-fill mt-1" viewBox="0 0 16 16">
+        <path d="M16 8c0 3.866-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.584.296-1.925.864-4.181 1.234-.2.032-.352-.176-.273-.362.354-.836.674-1.95.77-2.966C.744 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7M5 8a1 1 0 1 0-2 0 1 1 0 0 0 2 0m4 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0m3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
+    </svg>
+</button>
+
+<div class="modal fade" id="modalChatKanban" tabindex="-1" aria-labelledby="modalChatLabel" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content text-white" style="background-color: #202024; border: 1px solid #323238;">
+            
+            <div class="modal-header" style="border-bottom: 1px solid #323238; background-color: #121214;">
+                <h5 class="modal-title" id="modalChatLabel">Asistente de Tareas 🤖</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body d-flex flex-column gap-2" id="chat-box" style="height: 400px; overflow-y: auto; background-color: #202024;">
+                <div class="p-2 rounded bg-secondary text-white align-self-start" style="max-width: 75%; font-size: 0.95rem; border-bottom-left-radius: 0 !important;">
+                    ¡Hola! Soy tu asistente Kanban. ¿En qué tablero deseas revisar tus tareas hoy?
+                </div>
+            </div>
+            
+            <div class="modal-footer" style="border-top: 1px solid #323238; background-color: #121214;">
+
+                <div class="input-group">
+                  <button class="btn btn-outline-secondary text-white" type="button" id="btn-mic" title="Hablar de voz a texto">
+                        🎙️
+                    </button>
+                    <input type="text" id="chat-input" class="form-color text-white border-secondary bg-dark form-control" placeholder="Escribe tu consulta..." autocomplete="off">
+                    <button class="btn btn-success" type="button" id="btn-send">Enviar</button>
+                </div>
+                <span id="user-badge" class="badge" 
+      data-username="{{ user.username }}" 
+      data-token="{{ user_token_django }}">
+        </span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/annyang/2.6.1/annyang.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const chatBox = document.getElementById("chat-box");
+    const chatInput = document.getElementById("chat-input");
+    const btnSend = document.getElementById("btn-send");
+    const btnMic = document.getElementById("btn-mic"); 
+    const userBadge = document.getElementById("user-badge");
+
+    const usernameReal = userBadge ? userBadge.getAttribute("data-username") : "usuario";
+    const tokenReal = userBadge ? userBadge.getAttribute("data-token") : "";
+
+    if (!chatBox || !chatInput || !btnSend || !btnMic) return;
+
+    if (tokenReal) {
+        localStorage.setItem("user_token", tokenReal);
+        localStorage.setItem("username", usernameReal);
+    }
+
+    let micActivoVoluntario = false;
+
+
+    if (annyang) {
+       
+        annyang.setLanguage('es-PE');
+
+
+        annyang.addCallback('result', (userSaid) => {
+            const textoEscuchado = userSaid[0].trim();
+            console.log("Texto capturado por Annyang:", textoEscuchado);
+            
+            if (textoEscuchado) {
+                chatInput.value = textoEscuchado;
+                
+               
+                annyang.abort();
+                
+                setTimeout(() => {
+                    mandarMensaje(); 
+                }, 300);
+            }
+        });
+
+
+        annyang.addCallback('start', () => {
+            micActivoVoluntario = true;
+            btnMic.className = "btn btn-danger"; 
+            chatInput.placeholder = "🎙️ Escuchando mediante Annyang... ¡Habla ahora!";
+        });
+
+        annyang.addCallback('end', () => {
+            btnMic.className = "btn btn-outline-secondary text-white";
+            chatInput.placeholder = "Escribe tu consulta...";
+            micActivoVoluntario = false;
+        });
+
+        btnMic.addEventListener("click", (e) => {
+            e.preventDefault();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            
+            if (micActivoVoluntario) {
+               
+                annyang.abort();
+            } else {
+                chatInput.value = "";
+                
+               
+                annyang.start({ 
+                    autoRestart: false, 
+                    continuous: true 
+                });
+            }
+        });
+    } else {
+        
+        btnMic.style.display = "none";
+        console.warn("Annyang no pudo inicializarse en este navegador.");
+    }
+
+   
+    function leerEnVozAlta(texto) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const textoLimpio = texto.replace(/[-*•#`[\]()]/g, " ").trim();
+            const utterance = new SpeechSynthesisUtterance(textoLimpio);
+            utterance.lang = 'es-MX';
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+
+    async function mandarMensaje() {
+        const textoMensaje = chatInput.value.trim();
+        if (!textoMensaje) return; 
+
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+        appendMessage(textoMensaje, "bg-success text-white align-self-end", false);
+        chatInput.value = ""; 
+
+        const payload = {
+            message: textoMensaje,
+            user_token: localStorage.getItem("user_token")
+        };
+
+        const thinkingId = appendMessage("Pensando...", "bg-dark text-muted thinking align-self-start", false);
+
+        try {
+            const response = await fetch("http://localhost:5678/webhook/gestorDeTareas", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error(`Error: ${response.status}`);
+
+            const respuestaFinal = await response.text();
+            
+            const thinkingElement = document.getElementById(thinkingId);
+            if (thinkingElement) thinkingElement.remove();
+
+            appendMessage(respuestaFinal, "bg-secondary text-white align-self-start", true);
+            leerEnVozAlta(respuestaFinal);
+
+        } catch (error) {
+            console.error("Error al conectar con n8n:", error);
+            const thinkingElement = document.getElementById(thinkingId);
+            if (thinkingElement) thinkingElement.remove();
+            appendMessage("Hubo un error al conectar con n8n. Revisa tu consola.", "bg-danger text-white align-self-start", false);
+        }
+    }
+
+    function appendMessage(text, className, isBotResponse) {
+        const messageDiv = document.createElement("div");
+        const id = "msg-" + Date.now();
+        messageDiv.id = id;
+        messageDiv.className = `p-2 rounded text-white my-1 ${className}`;
+        messageDiv.style.maxWidth = "75%";
+        if (isBotResponse) messageDiv.style.whiteSpace = "pre-wrap";
+        messageDiv.innerText = text;
+        chatBox.appendChild(messageDiv);
+        chatBox.scrollTop = chatBox.scrollHeight; 
+        return id;
+    }
+
+    btnSend.addEventListener("click", (e) => { e.preventDefault(); mandarMensaje(); });
+    chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") { e.preventDefault(); mandarMensaje(); } });
+});
+</script>
+{% endblock %}

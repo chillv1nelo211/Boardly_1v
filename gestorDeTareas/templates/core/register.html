@@ -1,0 +1,67 @@
+{% extends '../general/layout2.html' %} {% load crispy_forms_tags%} 
+{% load static %}
+{% block page_content %}
+<style>
+  body {
+    background: url("{% static 'images/bg-login.jpg' %}") no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  .login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-card {
+  background: rgba(0, 0, 0, 0.6); /* más oscuro */
+  backdrop-filter: blur(10px);
+  padding: 40px;
+  border-radius: 15px;
+  width: 100%;
+  max-width: 400px;
+  color: white;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+  .login-card h1 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    border-radius: 10px;
+  }
+
+  label {
+    color: white;
+  }
+
+  input {
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  border-radius: 8px !important;
+}
+</style>
+<div class="login-container">
+  <div class="login-card">
+  <h1>Página de registro</h1>
+
+  <form action="" method="post">
+    {% csrf_token %}
+  <div class="row">
+      <div class="w-100 col-12 col-sm-6 ">
+        {{ form.username|as_crispy_field }} 
+        {{ form.email|as_crispy_field }} 
+        {{ form.password|as_crispy_field }}
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <button type="submit" class="btn btn-primary">Registrarse</button>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %} 
